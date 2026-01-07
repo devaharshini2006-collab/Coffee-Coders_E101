@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Website Assistant</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+        }
+
+        #chatbox {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 300px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            padding: 10px;
+            background: white;
+        }
+
+        #messages {
+            height: 200px;
+            overflow-y: auto;
+            border: 1px solid #eee;
+            padding: 5px;
+            margin-bottom: 10px;
+        }
+
+        input {
+            width: 75%;
+            padding: 5px;
+        }
+
+        button {
+            width: 20%;
+            padding: 5px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div id="chatbox">
+    <h3>AI Assistant</h3>
+    <div id="messages"></div>
+    <input type="text" id="userInput" placeholder="Ask something..." />
+    <button onclick="sendMessage()">Send</button>
+</div>
+
+<script>
+function getPageStructure() {
+    const buttons = [...document.querySelectorAll("button")]
+        .map(btn => btn.innerText)
+        .filter(text => text.trim() !== "");
+
+    const links = [...document.querySelectorAll("a")]
+        .map(a => a.innerText)
+        .filter(text => text.trim() !== "");
+
+    const headings = [...document.querySelectorAll("h1, h2, h3")]
+        .map(h => h.innerText);
+
+    return {
+        buttons,
+        links,
+        headings
+    };
+}
+
+async function sendMessage() {
+    const input = document.getElementById("userInput");
+    const messages = document.getElementById("messages");
+
+    if (input.value.trim() === "") return;
+
+    // Show user message
+    const userMsg = document.createElement("div");
+    userMsg.textContent = "You: " + input.value;
+    messages.appendChild(userMsg);
+
+    // Send to backend
+    const response = await fetch("http://127.0.0.1:8000/chat", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+    message: input.value,
+    dom: getPageStructure()
+        })
+
+    });
+
+    const data = await response.json();
+
+    // Show AI reply
+    const botMsg = document.createElement("div");
+    botMsg.textContent = "AI: " + data.reply;
+    messages.appendChild(botMsg);
+
+    input.value = "";
+}
+</script>
+
+
+</body>
+</html>
